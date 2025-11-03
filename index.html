@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Sorting Software</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Google Drive API -->
+  <script src="https://apis.google.com/js/api.js"></script>
+  <script src="https://apis.google.com/js/platform.js" async defer></script>
+  <meta name="google-signin-client_id" content="YOUR_CLIENT_ID.apps.googleusercontent.com">
+  
+  <style>
+    :root {
+      --bg-primary: #0a0d14;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1f2937;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --accent-primary: #3b82f6;
+      --accent-secondary: #10b981;
+      --accent-hover: #059669;
+      --error: #ef4444;
+      --success: #10b981;
+      --border: #1f2937;
+      --glow-primary: rgba(59, 130, 246, 0.5);
+      --glow-secondary: rgba(16, 185, 129, 0.5);
+    }
+
+    /* Tech-inspired grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        linear-gradient(to right, var(--bg-secondary) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-secondary) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.1;
+      z-index: -1;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 2rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 3rem 2rem;
+      background: var(--bg-secondary);
+      border-radius: 20px;
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 4px 6px rgba(0, 0, 0, 0.1),
+        0 0 30px var(--glow-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--accent-primary),
+        transparent
+      );
+    }
+
+    h1 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.75rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 0.75rem;
+      text-shadow: 0 0 20px var(--glow-primary);
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 450px 1fr;
+      gap: 3rem;
+      margin-top: 2rem;
+      min-height: calc(100vh - 300px);
+    }
+
+    .input-section {
+      background: var(--bg-secondary);
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 4px 6px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-section::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(
+        circle at center,
+        transparent 30%,
+        var(--bg-secondary) 70%
+      );
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .input-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      padding: 0.5rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-group button {
+      width: 100%;
+      height: 100%;
+      min-height: 60px;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+    }
+
+    button {
+      background: var(--accent-secondary);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+      min-width: 180px;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+      );
+      transition: 0.5s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.2),
+        0 4px 12px var(--glow-secondary);
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .camera-button {
+      background: var(--accent-primary);
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .camera-button:hover {
+      background: #2563eb;
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.2),
+        0 4px 12px var(--glow-primary);
+    }
+
+    .upload-button {
+      background: var(--accent-secondary);
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .upload-button:hover {
+      background: var(--accent-hover);
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.2),
+        0 4px 12px var(--glow-secondary);
+    }
+
+    .drive-button {
+      background: #4285f4;
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drive-button:hover {
+      background: #1a73e8;
+      box-shadow: 
+        0 0 0 1px rgba(255, 255, 255, 0.2),
+        0 4px 12px rgba(66, 133, 244, 0.4);
+    }
+
+    .button-tooltip {
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-tertiary);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+      white-space: nowrap;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      pointer-events: none;
+    }
+
+    .drive-button:hover .button-tooltip {
+      opacity: 1;
+      visibility: visible;
+      bottom: -45px;
+    }
+
+    .display-area {
+      margin-top: 2rem;
+      position: relative;
+      aspect-ratio: 16/9;
+      background: var(--bg-tertiary);
+      border-radius: 16px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    video, canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+      background: var(--bg-tertiary);
+    }
+
+    .output-section {
+      background: var(--bg-secondary);
+      padding: 2.5rem;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      height: fit-content;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      min-width: 450px;
+    }
+
+    .output-section h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    .detection-box {
+      background: var(--bg-tertiary);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid var(--accent-primary);
+      transition: all 0.3s ease;
+    }
+
+    .detection-box:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .color-info {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .loading {
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .loading::after {
+      content: '';
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid var(--accent-primary);
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      color: var(--error);
+      background: rgba(248, 81, 73, 0.1);
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--error);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+      
+      .container {
+        padding: 1rem;
+      }
+    }
+  </style>
+
+  <script async src="https://docs.opencv.org/4.x/opencv.js" onload="cvReady()" type="text/javascript"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎨 Color Sorting Software</h1>
+      <p class="subtitle">Detect and analyze colors in images and live camera feed</p>
+    </header>
+
+    <div class="main-content">
+      <section class="input-section">
+      <div class="input-methods">
+          <div class="input-group">
+            <button onclick="startCamera()" aria-label="Start live camera" class="camera-button">
+              <span class="button-icon">🎥</span> Live Camera
+              <div class="button-tooltip">Start real-time color detection</div>
+            </button>
+          </div>
+          <div class="input-group">
+            <button onclick="chooseImage()" aria-label="Upload image from computer" class="upload-button">
+              <span class="button-icon">�</span> Upload Image
+              <div class="button-tooltip">Choose from your device</div>
+            </button>
+          </div>
+          <div class="input-group">
+            <button onclick="openColorSortingFolder()" aria-label="Open Color Sorting Images Folder" class="drive-button">
+              <span class="button-icon">📁</span> Sample Images
+              <div class="button-tooltip">Browse test images gallery</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="display-area">
+          <video id="video" width="1280" height="720" autoplay playsinline style="display:none;"></video>
+          <canvas id="canvas" width="1280" height="720"></canvas>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;">
+      </section>
+
+      <section class="output-section">
+        <h2>Detection Results</h2>
+        <div id="output">
+          <div class="detection-box">
+            Choose an input method to begin color detection
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>Made with ❤️ by Circuitech</p>
+    </footer>
+  </div>
+
+  <script>
+    // Google Drive folder containing color sorting test images
+    const FOLDER_ID = '1OR7oXiGjbvJx1o_iLrmV5M2MKTSrQ_C9';
+    const FOLDER_URL = 'https://drive.google.com/drive/folders/' + FOLDER_ID;
+    
+    let video = document.getElementById('video');
+    let canvas = document.getElementById('canvas');
+    let ctx = canvas.getContext('2d');
+    let fileInput = document.getElementById('fileInput');
+    let output = document.getElementById('output');
+    let streaming = false, cap;
+
+    function cvReady() {
+      console.log("✅ OpenCV.js loaded successfully");
+      output.innerHTML = `<div class="detection-box">
+        <div style="margin-bottom: 1rem; color: var(--accent-primary);">System Ready</div>
+        Choose an input method:
+        <ul style="list-style: none; padding: 0; margin: 0.5rem 0;">
+          <li>📂 Local Upload - Choose from your computer</li>
+          <li>📁 Color Sorting Images - Access shared folder</li>
+          <li>🎥 Live Camera - Use webcam feed</li>
+        </ul>
+      </div>`;
+    }
+
+    async function startCamera() {
+      stopAll();
+      output.innerHTML = '<div class="detection-box loading">Starting camera...</div>';
+      
+      try {
+        let stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          } 
+        });
+        
+        video.srcObject = stream;
+        video.style.display = "block";
+
+        video.onloadedmetadata = () => {
+          video.play();
+        };
+
+        video.onplaying = () => {
+          if (!streaming) {
+            streaming = true;
+            setTimeout(processVideo, 500);
+          }
+        };
+      } catch (err) {
+        output.innerHTML = `<div class="error">Camera access denied or not available: ${err.message}</div>`;
+        console.error(err);
+      }
+    }
+
+    function chooseImage() {
+      stopAll();
+      fileInput.click();
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      let file = e.target.files[0];
+      if (!file) return;
+      
+      // Check if it's an image file
+      if (!file.type.startsWith('image/')) {
+        output.innerHTML = '<div class="error">Please select an image file</div>';
+        return;
+      }
+      
+      output.innerHTML = '<div class="detection-box loading">Loading image...</div>';
+      
+      let img = new Image();
+      img.onload = () => {
+        console.log("Image loaded successfully");
+        detectImage(img);
+      };
+      img.onerror = () => {
+        output.innerHTML = '<div class="error">Failed to load image. Please try another file.</div>';
+        console.error("Error loading image");
+      };
+      
+      // Create and revoke object URL properly
+      const objectUrl = URL.createObjectURL(file);
+      img.src = objectUrl;
+      
+      // Clean up object URL after image loads
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        detectImage(img);
+      };
+    });
+
+    function openColorSortingFolder() {
+      // Generate the embedded picker URL with specific parameters
+      const pickerUrl = `https://drive.google.com/embeddedfolderview?id=1OR7oXiGjbvJx1o_iLrmV5M2MKTSrQ_C9#grid`;
+      
+      // Create a modal dialog for the folder view
+      const modal = document.createElement('div');
+      modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+      `;
+
+      // Create a title for the modal
+      const modalTitle = document.createElement('div');
+      modalTitle.innerHTML = '📁 Sample Images Gallery';
+      modalTitle.style.cssText = `
+        color: white;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        text-shadow: 0 0 10px var(--glow-primary);
+      `;
+
+      // Create the iframe for the folder view
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = `
+        width: 90%;
+        height: 80%;
+        border: none;
+        border-radius: 16px;
+        background: var(--bg-secondary);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      `;
+      iframe.src = pickerUrl;
+      
+      // Add message event listener for iframe load
+      iframe.onload = () => {
+        // Try to find and modify links inside the iframe
+        try {
+          const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link && link.href) {
+              e.preventDefault();
+              const fileId = getFileIdFromUrl(link.href);
+              if (fileId) {
+                modal.remove();
+                loadDriveImage(fileId);
+              }
+            }
+          });
+        } catch (err) {
+          console.warn('Cannot access iframe content directly:', err);
+        }
+      };
+
+      // Add close button with improved styling
+      const closeBtn = document.createElement('button');
+      closeBtn.innerHTML = '✖ Close Gallery';
+      closeBtn.style.cssText = `
+        margin-top: 1.5rem;
+        background: var(--accent-secondary);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+      `;
+      closeBtn.onmouseover = () => {
+        closeBtn.style.transform = 'translateY(-2px)';
+        closeBtn.style.boxShadow = '0 6px 16px rgba(16, 185, 129, 0.3)';
+      };
+      closeBtn.onmouseout = () => {
+        closeBtn.style.transform = 'translateY(0)';
+        closeBtn.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.2)';
+      };
+      closeBtn.onclick = () => modal.remove();
+
+      // Add elements to modal in correct order
+      modal.appendChild(modalTitle);
+      modal.appendChild(iframe);
+      modal.appendChild(closeBtn);
+      document.body.appendChild(modal);
+    }
+
+    // Load and process image from Drive
+    async function loadDriveImage(fileId) {
+      try {
+        output.innerHTML = '<div class="detection-box loading">Loading image from Drive...</div>';
+        
+        // Convert to direct download URL
+        const imageUrl = `https://drive.google.com/uc?export=view&id=${fileId}`;
+        
+        // Load the image
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        
+        img.onload = () => {
+          // Close any open modal
+          const modal = document.querySelector('div[style*="position: fixed"]');
+          if (modal) modal.remove();
+          
+          // Process the image
+          detectImage(img);
+        };
+        
+        img.onerror = () => {
+          output.innerHTML = '<div class="error">Failed to load image from Drive. Please try another image.</div>';
+        };
+        
+        img.src = imageUrl;
+      } catch (err) {
+        output.innerHTML = `<div class="error">Error loading image: ${err.message}</div>`;
+      }
+    }
+
+    // Helper to get file ID from Drive URL
+    function getFileIdFromUrl(url) {
+      const match = url.match(/[-\w]{25,}/);
+      return match ? match[0] : null;
+    }
+
+    function detectImage(img) {
+      try {
+        // Ensure video is hidden and canvas is visible
+        video.style.display = "none";
+        canvas.style.display = "block";
+        
+        output.innerHTML = '<div class="detection-box loading">Processing image...</div>';
+        
+        // Clear canvas and draw new image
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Calculate scaling to maintain aspect ratio
+        const scale = Math.min(
+          canvas.width / img.width,
+          canvas.height / img.height
+        );
+        
+        // Calculate centered position
+        const x = (canvas.width - img.width * scale) / 2;
+        const y = (canvas.height - img.height * scale) / 2;
+        
+        // Draw image with proper scaling
+        ctx.drawImage(
+          img, 
+          x, y, 
+          img.width * scale,
+          img.height * scale
+        );
+        
+        // Process the image
+        let src = cv.imread(canvas);
+        detectColors(src);
+        src.delete();
+      } catch (err) {
+        output.innerHTML = `<div class="error">Error processing image: ${err.message}</div>`;
+        console.error(err);
+      }
+    }
+
+    function processVideo() {
+      try {
+        if (!streaming) return;
+        
+        // Ensure video is visible and canvas is ready
+        video.style.display = "block";
+        canvas.style.display = "none";
+        
+        cap = new cv.VideoCapture(video);
+        let src = new cv.Mat(video.height, video.width, cv.CV_8UC4);
+        
+        function processFrame() {
+          try {
+            if (!streaming) { 
+              src.delete(); 
+              return; 
+            }
+            
+            cap.read(src);
+            if (src.empty()) {
+              console.error("Empty frame received");
+              return;
+            }
+            
+            // Process frame and show results
+            detectColors(src);
+            requestAnimationFrame(processFrame);
+          } catch (err) {
+            console.error("Frame processing error:", err);
+            output.innerHTML = `<div class="error">Frame processing error: ${err.message}</div>`;
+            streaming = false;
+          }
+        }
+        
+        // Start processing frames
+        requestAnimationFrame(processFrame);
+      } catch (err) {
+        output.innerHTML = `<div class="error">Video processing error: ${err.message}</div>`;
+        console.error(err);
+        streaming = false;
+      }
+    }
+
+    // Debug mode for verbose output
+    let debugMode = false;
+
+    function detectColors(src) {
+      let hsv = null;
+      let mask = null;
+      let contours = null;
+      let hierarchy = null;
+      
+      // For debug output
+      let debugInfo = debugMode ? [] : null;
+
+      try {
+        hsv = new cv.Mat();
+        mask = new cv.Mat();
+        contours = new cv.MatVector();
+        hierarchy = new cv.Mat();
+
+        // Convert to HSV color space (following OpenCV.js convention)
+        // First RGBA -> RGB, then RGB -> HSV
+        cv.cvtColor(src, hsv, cv.COLOR_RGBA2RGB);
+        cv.cvtColor(hsv, hsv, cv.COLOR_RGB2HSV);
+
+        // Color ranges in HSV space
+        // Note: OpenCV.js uses H: 0-180, S: 0-255, V: 0-255
+        // RED is split into two ranges due to hue wrap-around at 180°
+        let colorRanges = [
+          // RED (low range: 0-15°)
+          {name: "RED", lower: [0, 50, 50, 255], upper: [15, 255, 255, 255], color:[255, 0, 0, 255]},
+          // RED (high range: 160-180°)
+          {name: "RED", lower: [160, 50, 50, 255], upper: [180, 255, 255, 255], color:[255, 0, 0, 255]},
+          // GREEN (25-95°)
+          {name: "GREEN", lower: [25, 40, 40, 255], upper: [95, 255, 255, 255], color:[0, 255, 0, 255]},
+          // BLUE (70-140°)
+          {name: "BLUE", lower: [70, 40, 40, 255], upper: [140, 255, 255, 255], color:[0, 0, 255, 255]}
+        ];
+
+        let detected = [];
+        let boxCount = 1;
+
+        for (let cr of colorRanges) {
+          let lower = new cv.Mat(hsv.rows, hsv.cols, hsv.type(), cr.lower);
+          let upper = new cv.Mat(hsv.rows, hsv.cols, hsv.type(), cr.upper);
+          
+          try {
+            // Create mask for current color range
+            cv.inRange(hsv, lower, upper, mask);
+            
+            if (debugMode) {
+              const nonZero = cv.countNonZero(mask);
+              debugInfo.push(`${cr.name}: ${nonZero} pixels in range`);
+            }
+            
+            // Find contours in the mask
+            cv.findContours(mask, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+            for (let i = 0; i < contours.size(); ++i) {
+              let cnt = contours.get(i);
+              let area = cv.contourArea(cnt);
+              
+              // Use same area threshold (800px²) as Python implementation
+              // This filters out noise and small artifacts
+              if (area > 800) {
+                let rect = cv.boundingRect(cnt);
+                let color = `rgba(${cr.color[0]},${cr.color[1]},${cr.color[2]},1)`;
+                
+                // Draw rectangle
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
+                
+                // Draw label
+                ctx.fillStyle = color;
+                ctx.font = "16px Inter";
+                ctx.fillText(`Box ${boxCount}: ${cr.name}`, rect.x, rect.y - 5);
+                
+                // Add to results
+                detected.push(`
+                  <div class="detection-box">
+                    <strong>Box ${boxCount}: ${cr.name}</strong>
+                    <div class="color-info">
+                      <div class="color-swatch" style="background-color: ${color}"></div>
+                      <span>Area: ${Math.round(area)} px²</span>
+                    </div>
+                  </div>
+                `);
+                boxCount++;
+              }
+              cnt.delete();
+            }
+          } finally {
+            lower.delete();
+            upper.delete();
+          }
+        }
+
+        // Update output with detection results and debug info if enabled
+        let outputHtml = detected.length ? 
+          `<div class="detection-box" style="background: rgba(88,166,255,0.1);">
+            Found ${detected.length} color region(s)
+          </div>
+          ${detected.join("")}` :
+          '<div class="detection-box">No colors detected</div>';
+        
+        // Add debug information if enabled
+        if (debugMode && debugInfo.length > 0) {
+          outputHtml += `
+            <div class="detection-box" style="background: rgba(88,166,255,0.05); font-family: 'JetBrains Mono', monospace; font-size: 0.9em;">
+              <strong>Debug Information:</strong>
+              <pre style="margin-top: 0.5rem;">${debugInfo.join('\n')}</pre>
+            </div>
+          `;
+        }
+        
+        output.innerHTML = outputHtml;
+
+      } catch (err) {
+        console.error("Error in color detection:", err);
+        output.innerHTML = `<div class="error">Error processing colors: ${err.message}</div>`;
+      } finally {
+        if (hsv) hsv.delete();
+        if (mask) mask.delete();
+        if (contours) contours.delete();
+        if (hierarchy) hierarchy.delete();
+      }
+    }
+
+    function stopAll() {
+      // Stop video streaming if active
+      streaming = false;
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(t => t.stop());
+        video.srcObject = null;
+      }
+      
+      // Hide video element
+      video.style.display = "none";
+      
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Reset file input
+      fileInput.value = '';
+      
+      // Reset output
+      output.innerHTML = '<div class="detection-box">Waiting for input...</div>';
+    }
+  </script>
+</body>
+</html>
